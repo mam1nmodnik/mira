@@ -4,6 +4,7 @@ out/
 coverage/
 .env
 .env.local
+.env.docker
 *.log
 *.tsbuildinfo
 .DS_Store

@@ -32,6 +32,23 @@ npm run start
 
 `npm run typecheck` отдельно проверяет TypeScript. Отдельных ESLint- и UI-тестовых команд пока нет.
 
+## Запуск в Docker
+
+Для production-образа используется многоэтапная сборка Next.js `standalone`. Секреты не копируются в образ: без GigaChat приложение работает в локальном режиме.
+
+```bash
+docker build -t mira:local .
+docker run --rm -p 3000:3000 mira:local
+```
+
+Чтобы подключить GigaChat, создай локальный `.env.docker` с переменными `GIGACHAT_CREDENTIALS`, `GIGACHAT_SCOPE` и `GIGACHAT_MODEL`, затем передай его только при запуске:
+
+```bash
+docker run --rm -p 3000:3000 --env-file .env.docker mira:local
+```
+
+`.env.docker` исключён из Git и Docker build context. Не передавай ключ через `ARG` и не добавляй его в Dockerfile. Если Node.js внутри контейнера сообщит об ошибке TLS-цепочки GigaChat, смонтируй официальный сертификат НУЦ Минцифры и задай для контейнера `NODE_EXTRA_CA_CERTS` на его путь; проверку TLS не отключай.
+
 ## Возможности
 
 - Диалог с Мирой Соколовой, 26 лет, из Тольятти; в разделе «Истории» отдельно показаны её биография, устойчивые черты, привычки, интересы и отношения с друзьями Лёшей и Катей.
