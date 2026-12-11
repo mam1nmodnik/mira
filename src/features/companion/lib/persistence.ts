@@ -1,6 +1,7 @@
 import { initialState, STORAGE_KEY } from "../model/initialState";
 import { makeId, timeNow } from "./identity";
 import type { CompanionState } from "../model/types";
+import { friendStoryMilestones, getFriendStoryProgress } from "../model/friendStories";
 
 export function loadSavedState(): CompanionState {
   const now = Date.now();
@@ -11,31 +12,14 @@ export function loadSavedState(): CompanionState {
     if (typeof parsed === "object" && parsed !== null && "messages" in parsed && "preferences" in parsed) {
       const state = { ...initialState, ...(parsed as Partial<CompanionState>) };
       const lastVisitAt = typeof state.lastVisitAt === "number" ? state.lastVisitAt : now;
-      const friendStoryProgress = typeof state.friendStoryProgress === "number" ? state.friendStoryProgress : 0;
+      const savedProgress = typeof state.friendStoryProgress === "number" ? state.friendStoryProgress : 0;
+      const friendStoryProgress = getFriendStoryProgress(state.stories, savedProgress);
       const returnedAfterBreak = now - lastVisitAt >= 12 * 60 * 60 * 1000;
-      const friendUpdates = [
-        {
-          title: "Лёша освоился на смене",
-          text: "На этой неделе Лёша уже не путает склад с комнатой отдыха. Он прислал Мире фото аккуратно собранной полки и написал, что ранние смены перестали казаться такими страшными.",
-          mood: "спокойная гордость",
-        },
-        {
-          title: "Кофе после работы",
-          text: "В выходной Мира зашла к Лёше после смены и принесла кофе. Они долго обсуждали музыку в мастерской; Лёша признался, что начинает чувствовать себя там своим.",
-          mood: "тёплая радость",
-        },
-        {
-          title: "Первый самостоятельный заказ Лёши",
-          text: "Лёше доверили небольшой заказ целиком. Он волновался, но всё проверил дважды и справился. Мира сказала, что гордится им, а он отшутился, что теперь ему положена кружка получше.",
-          mood: "воодушевление",
-        },
-      ];
-      const nextProgress = Math.min(friendUpdates.length, Math.max(0, friendStoryProgress));
-      const update = returnedAfterBreak ? friendUpdates[nextProgress] : undefined;
+      const update = returnedAfterBreak ? friendStoryMilestones[friendStoryProgress] : undefined;
       const nextState: CompanionState = {
         ...state,
         lastVisitAt: now,
-        friendStoryProgress: update ? nextProgress + 1 : nextProgress,
+        friendStoryProgress: update ? friendStoryProgress + 1 : friendStoryProgress,
       };
       if (!update) return nextState;
 

@@ -1,5 +1,6 @@
 import { makeId } from "../lib/identity";
 import { moodLabels } from "./initialState";
+import { friendStoryMilestones, getFriendStoryProgress } from "./friendStories";
 import type { CompanionState, LocalReply, Mood, Story } from "./types";
 
 export function makeMiraReply(text: string, state: CompanionState): LocalReply {
@@ -97,21 +98,23 @@ export function makeMiraReply(text: string, state: CompanionState): LocalReply {
     };
   }
   if (isFriend) {
-    const alreadyToldStory = state.stories.some((item) => item.title === "Лёша освоился в мастерской");
-    if (alreadyToldStory) {
+    const friendProgress = getFriendStoryProgress(state.stories, state.friendStoryProgress);
+    if (friendProgress > 0) {
+      const latestMilestone = friendStoryMilestones[friendProgress - 1];
       return {
-        text: "У Лёши всё ещё идёт первая неделя в мастерской. Он уже собрал ту полку, о которой я рассказывала, и теперь привыкает к ранним сменам. Посмотрим, как у него пойдёт дальше.",
+        text: `У Лёши сейчас так: ${latestMilestone.text} Это уже случившееся событие, а не новая история. Посмотрим, как у него пойдёт дальше.`,
         mood: "bright",
         reason: "Мира продолжила уже сохранённую историю о Лёше, не повторяя событие как новое.",
         memory,
       };
     }
+    const firstMilestone = friendStoryMilestones[0];
     const friendStory: Story = {
       id: makeId(),
-      title: "Лёша освоился в мастерской",
-      text: "Сегодня Лёша прислал Мире фото первой собранной полки и написал, что наконец перестал путать комнаты отдыха и склад. Мира посмеялась и пообещала принести ему кофе в выходные.",
+      title: firstMilestone.title,
+      text: firstMilestone.text,
       date: "Только что",
-      mood: "тёплая радость",
+      mood: firstMilestone.mood,
     };
     return {
       text: "Кстати, у Лёши хорошие новости: он прислал фото первой полки, которую собрал сам. Говорит, уже почти перестал путать склад с комнатой отдыха. Я обещала занести ему кофе на выходных.",
